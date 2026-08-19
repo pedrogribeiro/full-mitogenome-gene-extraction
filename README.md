@@ -7,9 +7,7 @@ multi-copy annotations (NUMTs / shadow contigs) are resolved against a
 reference by amino-acid identity, each gene is aligned separately, and the
 alignments are concatenated into a partitioned matrix for IQ-TREE.
 
-rRNAs, tRNAs, and the control region are deliberately excluded (unalignable
-across this sampling; the whole-mitogenome alignment they produce is the
-problem this pipeline avoids).
+rRNAs, tRNAs, and the control region are excluded.
 
 ## Requirements
 
@@ -17,8 +15,6 @@ problem this pipeline avoids).
 - MAFFT (alignment)
 - AMAS (concatenation)
 - IQ-TREE 2 (tree inference)
-- R with `ape`, `ggtree`, `ggtreeExtra`, `ggplot2`, `dplyr`, `readr`,
-  `ggnewscale`, `scales` (plotting)
 
 ## Inputs
 
@@ -85,13 +81,6 @@ problem this pipeline avoids).
    SH-aLRT (`--alrt 1000`). (Commands only — wrap in your scheduler as
    needed.)
 
-7. **Plot the tree**
-
-   ```
-   Rscript scripts/plot_fullMito_tree.R
-   ```
-   Reads the tree + trait table; renders tip-colour and annotated-strip
-   versions. Set `tipColourVar` and the input filenames at the top.
 
 ## Notes
 
