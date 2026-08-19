@@ -1,0 +1,42 @@
+#!/bin/bash
+#PBS -N mafft_nt
+#PBS -l select=1:ncpus=4:mem=8gb:scratch_local=4gb
+#PBS -l walltime=2:00:00
+#PBS -J 0-12
+#PBS -j oe
+
+# ---------------------------------------------------------------------------
+# Phase 2a - direct nucleotide alignment of each PCG with MAFFT L-INS-i.
+#
+# One array subjob per gene (13 genes, indices 0-12). Reads the per-gene
+# nucleotide FASTA from allMitoGenes/ and writes the aligned FASTA to
+# alignedMitoGenes_nt/. Runs in scratch, copies results back.
+#
+# Submit from the directory that contains allMitoGenes/:
+#   qsub align_nt.pbs
+# ---------------------------------------------------------------------------
+
+set -euo pipefail
+
+# EDIT this to the project dir that holds allMitoGenes/
+PROJ=/storage/brno12-cerit/home/pedroribeiro/PostPhd/projects/psychids/mitofinder/fullMito/alignment
+
+INDIR="$PROJ/allMitoGenes"
+OUTDIR="$PROJ/alignedMitoGenes_nt"
+mkdir -p "$OUTDIR"
+
+GENES=(ATP6 ATP8 COX1 COX2 COX3 CYTB ND1 ND2 ND3 ND4 ND4L ND5 ND6)
+GENE=${GENES[$PBS_ARRAY_INDEX]}
+
+module add mafft || module load mafft
+
+cd "$SCRATCHDIR"
+cp "$INDIR/${GENE}.fasta" .
+
+mafft --maxiterate 1000 --localpair --thread "$PBS_NCPUS" \
+      "${GENE}.fasta" > "${GENE}_aln.fasta"
+
+cp "${GENE}_aln.fasta" "$OUTDIR/${GENE}.fasta"
+
+echo "done: $GENE -> $OUTDIR/${GENE}.fasta"
+clean_scratch
